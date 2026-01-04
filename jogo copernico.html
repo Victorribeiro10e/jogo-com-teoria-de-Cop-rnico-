@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Copernicano</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: #4caf50;
+        }
+        
+        .option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4caf50;
+            animation: pulse 0.5s;
+        }
+        
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4caf50;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background: rgba(244, 67, 54, 0.2);
+            border-left: 4px solid #f44336;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #nextBtn {
+            background: linear-gradient(45deg, #2196f3, #1976d2);
+            color: white;
+        }
+        
+        #nextBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        #nextBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #startBtn {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+            color: white;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        #startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .result-screen {
+            text-align: center;
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+        
+        .score-display {
+            font-size: 5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .result-message {
+            font-size: 1.4rem;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(45deg, #9c27b0, #7b1fa2);
+            color: white;
+            margin: 20px auto;
+        }
+        
+        .timer {
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 10px 0;
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-counter {
+            text-align: center;
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌌 Revolução Copernicana</h1>
+            <p class="subtitle">Teste seus conhecimentos sobre Nicolau Copérnico e o heliocentrismo</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="question-counter" id="questionCounter"></div>
+        
+        <div class="timer" id="timer">Tempo: 0s</div>
+        
+        <div id="startScreen">
+            <div class="question-container" style="text-align: center;">
+                <h2 style="margin-bottom: 20px;">Bem-vindo ao Desafio Copernicano!</h2>
+                <p style="margin-bottom: 15px; font-size: 1.1rem;">
+                    Responda 5 perguntas sobre Nicolau Copérnico, o astrônomo que colocou o Sol no centro do universo!
+                </p>
+                <p style="margin-bottom: 25px; opacity: 0.9;">
+                    Cada resposta correta vale 20 pontos. Tente completar o quiz no menor tempo possível!
+                </p>
+                <button id="startBtn">🚀 Iniciar Quiz</button>
+            </div>
+        </div>
+        
+        <div id="quizScreen" style="display: none;">
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="nextBtn" disabled>
+                    <span>Próxima Pergunta</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="result-screen" id="resultScreen">
+            <h2>Quiz Concluído! 🎉</h2>
+            <div class="score-display" id="finalScore">0/100</div>
+            <div class="result-message" id="resultMessage"></div>
+            <p id="timeResult" style="margin-bottom: 20px;"></p>
+            <button class="restart-btn" id="restartBtn">🔄 Refazer Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Perguntas e respostas
+        const questions = [
+            {
+                question: "O que Nicolau Copérnico propôs em seu modelo revolucionário?",
+                options: [
+                    "Geocentrismo - Terra no centro do universo",
+                    "Heliocentrismo - Sol no centro do sistema solar",
+                    "Universo infinito sem centro definido",
+                    "Modelo de órbitas elípticas"
+                ],
+                correct: 1,
+                explanation: "Copérnico propôs o heliocentrismo, colocando o Sol no centro do sistema solar."
+            },
+            {
+                question: "Qual foi a obra principal de Copérnico, publicada em 1543?",
+                options: [
+                    "Princípios Matemáticos da Filosofia Natural",
+                    "Diálogo sobre os Dois Principais Sistemas do Mundo",
+                    "Das Revoluções das Esferas Celestes",
+                    "Almagesto"
+                ],
+                correct: 2,
+                explanation: "'Das Revoluções das Esferas Celestes' (De Revolutionibus Orbium Coelestium) foi sua obra magna."
+            },
+            {
+                question: "Em que país Copérnico nasceu e realizou seus estudos?",
+                options: [
+                    "Itália",
+                    "Alemanha",
+                    "Polônia",
+                    "Inglaterra"
+                ],
+                correct: 2,
+                explanation: "Nicolau Copérnico nasceu em Toruń, Polônia, em 19 de fevereiro de 1473."
+            },
+            {
+                question: "Além de astrônomo, qual foi outra importante função de Copérnico?",
+                options: [
+                    "Médico da corte real",
+                    "Cônego e administrador eclesiástico",
+                    "Professor universitário de matemática",
+                    "Embassador diplomático"
+                ],
+                correct: 1,
+                explanation: "Copérnico serviu como cônego da Catedral de Frombork e administrador da diocese."
+            },
+            {
+                question: "Por que a teoria de Copérnico foi tão polêmica para sua época?",
+                options: [
+                    "Porque usava matemática complexa demais",
+                    "Porque contradizia a visão bíblica e aristotélica do universo",
+                    "Porque não tinha evidências observacionais",
+                    "Porque foi patenteada como propriedade intelectual"
+                ],
+                correct: 1,
+                explanation: "O heliocentrismo desafiava tanto a interpretação bíblica quanto a física aristotélica aceita há séculos."
+            }
+        ];
+
+        // Variáveis do jogo
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+        let quizStarted = false;
+        let startTime = 0;
+        let timerInterval = null;
+
+        // Elementos do DOM
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const feedbackElement = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressBar = document.getElementById('progress');
+        const questionCounter = document.getElementById('questionCounter');
+        const timerElement = document.getElementById('timer');
+        const finalScore = document.getElementById('finalScore');
+        const resultMessage = document.getElementById('resultMessage');
+        const timeResult = document.getElementById('timeResult');
+
+        // Iniciar quiz
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            quizStarted = true;
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            
+            // Iniciar timer
+            startTime = Date.now();
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            loadQuestion();
+        }
+
+        function updateTimer() {
+            if (!quizStarted) return;
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            timerElement.textContent = `Tempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function loadQuestion() {
+            selectedOption = null;
+            nextBtn.disabled = true;
+            feedbackElement.className = 'feedback';
+            feedbackElement.style.display = 'none';
+            
+            const question = questions[currentQuestion];
+            questionElement.textContent = question.question;
+            questionCounter.textContent = `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+            
+            // Atualizar barra de progresso
+            const progress = ((currentQuestion) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Limpar opções anteriores
+            optionsElement.innerHTML = '';
+            
+            // Adicionar novas opções
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsElement.appendChild(optionElement);
+            });
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== null) return;
+            
+            selectedOption = index;
+            const question = questions[currentQuestion];
+            const optionElements = document.querySelectorAll('.option');
+            
+            // Marcar opção selecionada
+            optionElements.forEach((el, i) => {
+                el.classList.remove('selected');
+                if (i === index) {
+                    el.classList.add('selected');
+                }
+            });
+            
+            // Verificar resposta
+            if (index === question.correct) {
+                score += 20;
+                optionElements[index].classList.add('correct');
+                feedbackElement.textContent = `✓ Correto! ${question.explanation}`;
+                feedbackElement.className = 'feedback correct';
+            } else {
+                optionElements[index].classList.add('incorrect');
+                optionElements[question.correct].classList.add('correct');
+                feedbackElement.textContent = `✗ Incorreto. ${question.explanation}`;
+                feedbackElement.className = 'feedback incorrect';
+            }
+            
+            feedbackElement.style.display = 'block';
+            nextBtn.disabled = false;
+        }
+
+        // Próxima pergunta
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        });
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            quizStarted = false;
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Calcular tempo final
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(totalTime / 60);
+            const seconds = totalTime % 60;
+            
+            // Mostrar resultados
+            finalScore.textContent = `${score}/100`;
+            timeResult.textContent = `Tempo total: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Mensagem baseada na pontuação
+            if (score === 100) {
+                resultMessage.textContent = "Excelente! Você é um verdadeiro copernicano! 🌞";
+                resultMessage.innerHTML += "<br><br>Você domina completamente a Revolução Copernicana!";
+            } else if (score >= 80) {
+                resultMessage.textContent = "Muito bom! Você entende bem o heliocentrismo!";
+            } else if (score >= 60) {
+                resultMessage.textContent = "Bom conhecimento básico! Continue estudando!";
+            } else if (score >= 40) {
+                resultMessage.textContent = "Conhecimento razoável. Reveja os conceitos principais!";
+            } else {
+                resultMessage.textContent = "Hora de estudar mais sobre Copérnico e sua revolução!";
+            }
+            
+            // Completar barra de progresso
+            progressBar.style.width = '100%';
+        }
+
+        function restartQuiz() {
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+            progressBar.style.width = '0%';
+            timerElement.textContent = 'Tempo: 0s';
+        }
+
+        // Efeitos visuais adicionais
+        document.addEventListener('DOMContentLoaded', () => {
+            // Adicionar estrelas de fundo
+            const stars = document.createElement('div');
+            stars.style.position = 'fixed';
+            stars.style.top = '0';
+            stars.style.left = '0';
+            stars.style.width = '100%';
+            stars.style.height = '100%';
+            stars.style.pointerEvents = 'none';
+            stars.style.zIndex = '-1';
+            
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.style.position = 'absolute';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.background = 'white';
+                star.style.borderRadius = '50%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.opacity = Math.random() * 0.5 + 0.5;
+                
+                // Animação de brilho
+                star.style.animation = `twinkle ${Math.random() * 3 + 2}s infinite alternate`;
+                stars.appendChild(star);
+            }
+            
+            document.body.appendChild(stars);
+            
+            // Adicionar estilo para animação de brilho
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes twinkle {
+                    from { opacity: 0.3; }
+                    to { opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
